@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Nay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffe5ec, #ffb3c6);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Estilo para el mensaje de instrucción previo */
+        #instruction-msg {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 77, 109, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            z-index: 100;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.3s ease;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 450px;
+            width: 90%;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.3rem;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #590d22;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            height: 60px;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        #btn-yes {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #btn-yes:hover {
+            background-color: #ff758f;
+            transform: scale(1.1);
+        }
+
+        #btn-no {
+            background-color: #a3a3a3;
+            color: white;
+            position: absolute;
+            left: calc(50% + 10px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Contenedor oculto para el reproductor de YouTube */
+        #youtube-player {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="instruction-msg">
+        Nay, presiona en cualquier parte para empezar esta sorpresa...
+    </div>
+
+    <div id="youtube-player"></div>
+
+    <div class="container" id="main-card">
+        <h1>Nay...</h1>
+        <p>Tengo una pregunta muy importante que hacerte y quería decírtelo de una manera diferente...</p>
+        <p><strong>¿Quieres ser mi novia?</strong></p>
+        <div class="buttons">
+            <button id="btn-yes">¡SÍ!</button>
+            <button id="btn-no">No</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="success-card">
+        <h1>jeje te ano</h1>
+        <p>Prometo hacerte muy feliz todos los días y cuidarte siempre. Te quiero muchísimo.</p>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        const btnNo = document.getElementById('btn-no');
+        const btnYes = document.getElementById('btn-yes');
+        const mainCard = document.getElementById('main-card');
+        const successCard = document.getElementById('success-card');
+        const instructionMsg = document.getElementById('instruction-msg');
+        
+        let player;
+        let musicStarted = false;
+
+        // Inicializa el reproductor oculto de YouTube con la canción "Yoko"
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                videoId: 'T89IqbAF9Ik',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'loop': 1,
+                    'start': 0,
+                    'playlist': 'T89IqbAF9Ik'
+                }
+            });
+        }
+
+        // Función para activar la música en la primera interacción y quitar el mensaje
+        function activarMusicaYQuitarMensaje() {
+            if (!musicStarted && player && typeof player.playVideo === 'function') {
+                player.playVideo();
+                musicStarted = true;
+                instructionMsg.style.opacity = '0';
+                setTimeout(() => {
+                    instructionMsg.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Al hacer clic en cualquier parte, intentar reproducir música
+        document.addEventListener('click', activarMusicaYQuitarMensaje);
+
+        // Función para mover el botón "No" aleatoriamente
+        function moverBotonNo() {
+            activarMusicaYQuitarMensaje();
+            const x = Math.random() * (window.innerWidth - btnNo.clientWidth - 50);
+            const y = Math.random() * (window.innerHeight - btnNo.clientHeight - 50);
+            
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = x + 'px';
+            btnNo.style.top = y + 'px';
+        }
+
+        btnNo.addEventListener('mouseenter', moverBotonNo);
+        btnNo.addEventListener('touchstart', moverBotonNo);
+
+        // Acción al darle clic al botón "Sí"
+        btnYes.addEventListener('click', () => {
+            activarMusicaYQuitarMensaje();
+            mainCard.classList.add('hidden');
+            successCard.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
+  
